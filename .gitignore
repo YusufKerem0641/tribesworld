@@ -18,18 +18,22 @@ env/
 .env
 .env.local
 
-# Logs
-logs/*.log
-logs/*.jsonl
-*.log
+# Eğitim çıktıları (checkpoint/gif/png/log) — repoya girmez; örnek görseller assets/ altında
+logs/
+data/
 
-# Data — saves are user data, seeds are tracked
-data/saves/*
-!data/saves/.gitkeep
-
-# Third-party clones (we re-clone, don't track)
-third_party/*
-!third_party/.gitkeep
+# Emekli LLM sığınak-sim projesi (2026-06-10 pivot) — yerelde durur, repoya girmez
+src/agents/
+src/llm/
+src/memory/
+src/translation/
+src/ui/
+src/world/
+prompts/
+scripts/
+docs/
+third_party/
+DECISIONS.md
 
 # OS
 .DS_Store

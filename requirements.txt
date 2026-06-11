@@ -1,22 +1,7 @@
-# LLM motor istemcisi
-ollama>=0.3.0
-
-# Arayüz
-streamlit>=1.30
-
-# Embedding (retrieval için)
-sentence-transformers>=2.5
-
-# NLLB-200 çeviri için
-transformers>=4.40
-torch
-sentencepiece
-
-# Yardımcı
+# Çekirdek: sıfırdan PPO/MAPPO + ortamlar
+torch>=2.0
 numpy
-pydantic>=2.0
-python-dotenv
-loguru
 
-# Test
-pytest
+# Görselleştirme (çok-ortam izleyici + GIF kaydı)
+matplotlib
+pillow
