@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 
-import numpy as np
 import torch
 
 from .envs.grid import manhattan
@@ -21,21 +20,25 @@ from .render_common import add_viewer_args, run_viewer
 
 TEAM_COLORS = ["#1d4ed8", "#dc2626"]          # kabile 0 mavi, kabile 1 kırmızı
 HOME_TINTS = ["#dbeafe", "#fee2e2"]           # ev zeminleri (soluk)
+WALL_COLORS = ["#1e3a8a", "#7f1d1d"]          # duvarlar (koyu takım tonu)
 C_FOOD = "#4ade80"
 C_CONTACT = "#f97316"
 
 
 def build_model_and_env(ckpt: dict, n_envs: int, seed: int, device: str):
-    from .networks import CommunicativeActorCritic
+    from .networks import CentralizedActorCritic
     from .envs.vec_env import VectorizedEnv
     from .envs.tribes import TribesWorldEnv, TribesConfig
 
     meta = ckpt["env_meta"]
     cfg = TribesConfig(**meta["config"])
     env = VectorizedEnv(n_envs, lambda s: TribesWorldEnv(cfg, seed=s), seed=seed)
-    model = CommunicativeActorCritic(
-        meta["obs_dim"], meta["action_dim"], meta["vocab"],
-        meta["global_dim"], meta["n_agents"],
+    assert env.obs_dim == meta["obs_dim"], (
+        f"checkpoint ortam sürümüyle uyumsuz (obs_dim {meta['obs_dim']} != {env.obs_dim}); "
+        "yeniden eğitin"
+    )
+    model = CentralizedActorCritic(
+        meta["obs_dim"], meta["action_dim"], meta["global_dim"], meta["n_agents"],
     ).to(device)
     model.load_state_dict(ckpt["state_dict"])
     model.eval()
@@ -64,6 +67,10 @@ def draw_panel(ax, env) -> None:
         for (r, c) in cells:
             ax.add_patch(mpatches.Rectangle((c - 0.5, r - 0.5), 1, 1, color=C_FOOD, zorder=1))
 
+    # duvarlar (koyu takım rengi)
+    for (r, c), (t, _) in env._walls.items():
+        ax.add_patch(mpatches.Rectangle((c - 0.5, r - 0.5), 1, 1, color=WALL_COLORS[int(t)], zorder=3))
+
     # kabileler arası temas çizgileri
     for i in range(env.n_agents):
         for j in range(i + 1, env.n_agents):
@@ -79,13 +86,11 @@ def draw_panel(ax, env) -> None:
 
 
 def policy_step(model, env, device: str) -> None:
-    obs = env.last_obs
+    """Tüm ortamlara eğitilmiş politikayla tek adım attır."""
     M, N = env.n_envs, env.n_agents
-    # Faz A: iletişim kapalı eğitildi -> mesaj bölgesi sıfır dolgulu augment
-    aug = np.zeros((M * N, model.aug_obs_dim), dtype=np.float32)
-    aug[:, : env.obs_dim] = obs.reshape(M * N, -1)
+    obs_t = torch.as_tensor(env.last_obs.reshape(M * N, -1), dtype=torch.float32, device=device)
     with torch.no_grad():
-        action, _, _, _ = model.act(torch.as_tensor(aug, dtype=torch.float32, device=device))
+        action, _ = model.act(obs_t)
     env.step(action.cpu().numpy().reshape(M, N))
 
 
@@ -99,7 +104,8 @@ def main() -> None:
     model, env = build_model_and_env(ckpt, args.panels, args.seed, args.device)
     env.reset()
     meta = ckpt["env_meta"]
-    print(f"[render] ckpt={args.ckpt}  panel={args.panels}  ajan={meta['n_agents']}  alpha={meta['config']['alpha']}")
+    print(f"[render] ckpt={args.ckpt}  panel={args.panels}  ajan={meta['n_agents']}  "
+          f"alpha={meta['config']['alpha']}")
     run_viewer(env, model, draw_panel, policy_step, args, "Kabileler — çok ortam izleyici")
 
 

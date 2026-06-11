@@ -1,8 +1,8 @@
 """Generic vektörize ortam: M paralel env, toplu reset/step, otomatik yeniden başlatma.
 
-Tüm tek-env sınıflarını (Commons/Trade/Nego) sarar — DummyVecEnv tarzı: env'ler
-Python döngüsünde sıralı adımlanır (ucuz numpy); asıl kazanç ağ çağrılarının
-(M*N) boyutlu büyük batch'lerde yapılmasından gelir.
+Tek-env sınıflarını sarar — DummyVecEnv tarzı: env'ler Python döngüsünde
+sıralı adımlanır (ucuz numpy); asıl kazanç ağ çağrılarının (M*N) boyutlu
+büyük batch'lerde yapılmasından gelir.
 
 - info sözlüğündeki TÜM skaler metrikler generic toplanır (env'e özel key listesi yok).
 - done olan env otomatik resetlenir; dönen gözlem yeni bölümün ilkidir.

@@ -1,14 +1,14 @@
-"""Emergent-communication MARL projesi (2026-06-10 pivot sonrası yeni kök).
+"""TribesWorld: çok ajanlı pekiştirmeli öğrenmeyle kabile hayatta kalma simülasyonu.
 
-Ajanlar hayatta kalma baskısı altında pekiştirmeli öğrenme (RL) ile hem
-davranışı hem de kendi sembolik dillerini öğrenir. Büyük dil modeli yok;
-küçük, deneyimle güncellenen ağlar.
+İki kabile, bölgesel kaynaklar için rekabet eder; ajanlar (küçük ağlar, LLM yok)
+hayatta kalmayı, kaynak yönetimini ve takım davranışını deneyimden öğrenir.
+Sıfırdan PyTorch: MAPPO (CTDE), vektörize eğitim, 2D çok-ortam izleyici.
 
-Fazlar:
-  1. Tek ajan, iletişim yok        -> RL döngüsü çalışıyor mu? (sağlık kontrolü)
-  2. Çok ajan + paylaşılan kaynak  -> işbirliği/çöküş temel çizgisi
-  3. İletişim kanalı eklenir       -> dil kendiliğinden doğuyor mu?
-  4. Dil çözümleme araçları
-  5. Zengin dinamik / karakter
-  6. Görselleştirme
+Modüller:
+  envs/tribes.py   dünya (bölgeler, lojistik kaynak, inşa, karışık ödül)
+  envs/vec_env.py  M paralel ortam sarmalayıcısı
+  networks.py      CTDE aktör-kritik
+  vec_mappo.py     vektörize MAPPO trainer
+  train_tribes.py  eğitim girişi
+  render_tribes.py 2D izleyici (panel ızgarası)
 """

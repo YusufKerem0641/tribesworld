@@ -82,12 +82,3 @@ def ppo_clip_loss(
     ratio = torch.exp(new_logp - old_logp)
     clipped = torch.clamp(ratio, 1 - clip_eps, 1 + clip_eps)
     return -torch.min(ratio * advantages, clipped * advantages).mean()
-
-
-def symbol_entropy(symbols: np.ndarray, vocab_size: int) -> float:
-    """Sembol dağılımının entropisi (nats; maksimum ln(vocab_size)).
-    Kanal çeşitli mi kullanılıyor sorusunun ölçüsü."""
-    counts = np.bincount(symbols.reshape(-1), minlength=vocab_size).astype(np.float64)
-    p = counts / counts.sum()
-    nz = p[p > 0]
-    return float(-(nz * np.log(nz)).sum())
